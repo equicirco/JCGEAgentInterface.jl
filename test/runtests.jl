@@ -164,6 +164,7 @@ using Test
     @test any(pkg -> pkg[:name] == "JCGECore", caps.data[:packages])
     @test any(pkg -> pkg[:name] == "JCGEImportData", caps.data[:packages])
     @test any(pkg -> pkg[:name] == "JCGEExamples", caps.data[:packages])
+    @test any(pkg -> pkg[:name] == "JCGEOptimize", caps.data[:packages])
 
     blocks = handle_request(request("4", :list_blocks; payload=Dict(:group => "production")))
     @test blocks.ok
@@ -177,6 +178,8 @@ using Test
     guide = handle_request(request("6", :modeling_guide))
     @test guide.ok
     @test haskey(guide.data, :workflow)
+    @test guide.data[:policy_optimization][:example] == "JCGEExamples.StandardCGEPolicyOptimization"
+    @test occursin("jcge_run_experiment", guide.data[:policy_optimization][:execution])
 
     formulation = handle_request(request("6a", :formulation_guide))
     @test formulation.ok
@@ -214,6 +217,7 @@ using Test
     dry_update = handle_request(request("8", :update_packages))
     @test dry_update.ok
     @test dry_update.data[:mode] == "dry_run"
+    @test "JCGEOptimize" ∉ dry_update.data[:packages]
 
     server = MCPServer()
     init = handle_mcp_message(server, Dict(

@@ -2,6 +2,13 @@
 All notable changes to this project will be documented in this file.
 Releases use semantic versioning as in 'MAJOR.MINOR.PATCH'.
 
+## [0.3.2] - Unreleased
+### Added
+- `JCGEOptimize` discovery and guidance for running model-defined policy searches through `jcge_run_experiment`.
+
+### Changed
+- Refresh `JCGEBlocks` to v0.1.8, `JCGERuntime` to v0.1.7, and `JCGEExamples` to v0.2.2. Example discovery now includes `StandardCGEPolicyOptimization`.
+
 ## [0.3.1] - 2026-09-22
 ### Changed
 - Refresh the released `JCGEExamples` dependency to v0.2.1 so dynamic example discovery includes `GTAP7MCP`.

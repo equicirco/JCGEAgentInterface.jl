@@ -27,7 +27,7 @@ The MCP tools are:
 | `jcge_list_blocks` | `:list_blocks` | List reusable block helpers grouped by CGE model component. |
 | `jcge_describe_block` | `:describe_block` | Describe one block helper or block type. |
 | `jcge_list_examples` | `:list_examples` | List public reference-model modules in the installed `JCGEExamples` package. |
-| `jcge_modeling_guide` | `:modeling_guide` | Return structured guidance for building CGE models with JCGE. |
+| `jcge_modeling_guide` | `:modeling_guide` | Guide CGE model development, experiments, and policy optimization. |
 | `jcge_formulation_guide` | `:formulation_guide` | Guide equality, inequality, MCP/complementarity, and optimization-style formulations. |
 | `jcge_solver_guide` | `:solver_guide` | Guide solver choice and diagnostics for different formulations. |
 | `jcge_import_data_guide` | `:import_data_guide` | Guide source-neutral IO, SUT, satellite, and national-account import support. |
@@ -41,7 +41,7 @@ The MCP tools are:
 | `jcge_calibrate_model` | `:calibrate_model` | Run the selected model's declared calibration workflow. |
 | `jcge_check_calibration` | `:check_calibration` | Run the selected model's declared calibration diagnostic. |
 | `jcge_run_scenario` | `:run_scenario` | Run a selected model-owned named scenario. |
-| `jcge_run_experiment` | `:run_experiment` | Run a selected model-owned named experiment. |
+| `jcge_run_experiment` | `:run_experiment` | Run a named model-owned experiment, including a registered policy search. |
 | `jcge_solve` | `:solve` | Solve a loaded or named `RunSpec`. |
 | `jcge_validate_model` | `:validate_model` | Validate the last solved context. |
 | `jcge_run_reporter` | `:run_reporter` | Run a named model-owned reporter on a study or solve result. |
@@ -64,7 +64,8 @@ embodies an economic assumption.
 `jcge_update_packages` is conservative by default. Without `apply=true`, it
 reports the packages that would be updated and the equivalent Julia command.
 With `apply=true`, it calls `Pkg.update` for the selected released JCGE packages
-in the active Julia environment.
+in the active Julia environment. The tool targets AgentInterface's direct JCGE
+dependencies. Julia resolves `JCGEOptimize` through `JCGEExamples`.
 
 ## Docker and Registry Metadata
 

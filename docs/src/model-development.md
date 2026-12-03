@@ -47,6 +47,19 @@ Use `jcge_list_examples` to discover installed `JCGEExamples` reference
 implementations. Their data conventions, closures, and scenarios remain
 example-specific and must be assessed before reuse.
 
+## Policy Optimization
+
+Use `jcge_modeling_guide` for policy-search guidance and `jcge_list_examples`
+to find `JCGEExamples.StandardCGEPolicyOptimization`. The example uses
+Differential Evolution to choose production taxes that improve household
+utility while meeting a government revenue floor. The CGE solver evaluates
+each candidate, and the example solves the selected policy again to verify it.
+
+A model can expose a policy search as a [named experiment](model-integration.md#Policy-Optimization-Experiments).
+The model defines which policy settings can vary, how to rank them, and how
+many candidates to evaluate. Report the best feasible policy found and its
+verified outcomes.
+
 ## Comparability
 
 Agents should preserve comparability across scenarios. In practice this means:

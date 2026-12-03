@@ -28,6 +28,9 @@ const JCGE_PACKAGE_NAMES = [
     "JCGEExamples",
 ]
 
+const OPTIMIZE_PKGID = Base.PkgId(Base.UUID("e07ff4f2-d0cd-45a0-8007-346ee968c6b7"), "JCGEOptimize")
+const DISCOVERABLE_PACKAGES = [JCGE_PACKAGE_NAMES; OPTIMIZE_PKGID.name]
+
 const PACKAGE_ROLES = Dict(
     "JCGECore" => "Shared model specification, equation AST, sets, parameters, variables, objectives, and block interfaces.",
     "JCGEBlocks" => "Reusable CGE model components for production, demand, institutions, markets, trade, closures, and analysis.",
@@ -36,6 +39,7 @@ const PACKAGE_ROLES = Dict(
     "JCGEOutput" => "Equation, block, and symbol rendering plus result collection and persistence.",
     "JCGEImportData" => "Source-neutral IO, SUT, satellite, and national-account import helpers for preparing calibration inputs.",
     "JCGEExamples" => "Reference CGE implementations that demonstrate JCGE model structure and scenarios.",
+    "JCGEOptimize" => "Search over policy settings using outcomes from repeated model solves and model-defined objectives and constraints.",
 )
 
 const PACKAGE_MODULES = Dict(
@@ -50,6 +54,9 @@ const PACKAGE_MODULES = Dict(
 
 function _loaded_version(name::AbstractString)
     mod = get(PACKAGE_MODULES, String(name), nothing)
+    if name == OPTIMIZE_PKGID.name
+        mod = Base.maybe_root_module(OPTIMIZE_PKGID)
+    end
     mod === nothing && return nothing
     version = try
         Base.pkgversion(mod)
@@ -106,7 +113,7 @@ function package_inventory()
             :direct_dependency => get(get(installed, name, Dict()), :direct_dependency, false),
             :role => PACKAGE_ROLES[name],
         )
-        for name in JCGE_PACKAGE_NAMES
+        for name in DISCOVERABLE_PACKAGES
     ]
 end
 
@@ -305,6 +312,7 @@ function capability_catalog()
             "JCGERuntime.Experiments.run_grid",
             "JCGEOutput equation, satellite, and result exporters",
             "JCGEExamples reference model modules",
+            "JCGEOptimize.OptimizationProblem for model-defined policy search",
         ],
         :formulation_interfaces => [
             "Equation AST with equality expressions through EEq",
@@ -382,6 +390,12 @@ function modeling_guide()
             :multi_region => ["regional_household_income_demand", "regional_government_demand", "multiregion_trade", "regional_external_account", "regional_investment_pool"],
             :physical_or_satellite => ["quantity_link", "quantity_transformation", "quantity_balance", "quantity_capacity"],
             :analysis_support => ["initial_values", "inventory_treatment", "activity_analysis", "gdp_income", "render_model", "validate_model"],
+        ),
+        :policy_optimization => Dict(
+            :package => "JCGEOptimize",
+            :example => "JCGEExamples.StandardCGEPolicyOptimization",
+            :workflow => "Define policy bounds, objectives, outcome constraints, a solve-validity check, and an evaluation budget. Use the model's CGE solver to evaluate each candidate.",
+            :execution => "Use jcge_run_experiment when the selected model declares a policy-optimization experiment. Report the best feasible policy found and its checked outcomes.",
         ),
         :checks => [
             "Does every policy case have a comparable zero-policy reference?",
@@ -716,7 +730,7 @@ function mcp_tool_definitions()
         Dict(
             "name" => "jcge_modeling_guide",
             "title" => "JCGE Modeling Guide",
-            "description" => "Return structured guidance for developing CGE models with JCGE blocks, calibration data, validation, output, and experiments.",
+            "description" => "Return structured guidance for CGE model development, calibration, validation, reporting, experiments, and policy optimization.",
             "inputSchema" => _tool_schema(Dict()),
         ),
         Dict(

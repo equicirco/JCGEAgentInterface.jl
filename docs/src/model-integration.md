@@ -67,6 +67,44 @@ model name, calibration artifact when available, latest specification, and
 latest solved result for that same model. They should return JSON-compatible
 data: strings, numbers, booleans, nulls, arrays, and string-keyed maps.
 
+## Policy Optimization Experiments
+
+To register the production-tax search as an experiment, include
+`JCGEAgentInterface` and `JCGEExamples` (0.2.2 or newer) in the host project.
+The host chooses the evaluation budget. The example defines the objective,
+tax bounds, revenue floor, and checks on each solve.
+
+```julia
+using JCGEAgentInterface
+import JCGEExamples.StandardCGEPolicyOptimization as PolicyExample
+
+function search_production_taxes(_state, _parameters)
+    run = PolicyExample.run_example(; seed=11, max_evaluations=400)
+    return (
+        taxes = run.optimization.best.decisions,
+        reference = run.baseline,
+        revenue_floor = run.revenue_floor,
+        selected = run.checked,
+    )
+end
+
+ctx = AgentContext()
+register_model!(ctx, ModelAdapter(
+    "standard-cge",
+    PolicyExample.model;
+    experiments=[WorkflowAdapter(
+        "production-tax-search",
+        search_production_taxes;
+        description="Search for production taxes that improve utility and meet the reference revenue floor.",
+    )],
+))
+```
+
+Start the server with `serve(; ctx, transport=:mcp_stdio)`. Call
+`jcge_run_experiment` with `model="standard-cge"` and
+`name="production-tax-search"` to get the selected tax rates and checked
+outcomes alongside the reference outcomes.
+
 ## Study Lifecycle and Provenance
 
 Use `jcge_model_status` before requesting an operation. It reports compatibility,
