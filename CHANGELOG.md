@@ -2,7 +2,7 @@
 All notable changes to this project will be documented in this file.
 Releases use semantic versioning as in 'MAJOR.MINOR.PATCH'.
 
-## [0.3.2] - Unreleased
+## [0.3.2] - 2026-12-03
 ### Added
 - `JCGEOptimize` discovery and guidance for running model-defined policy searches through `jcge_run_experiment`.
 
